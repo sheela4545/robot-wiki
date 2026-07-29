@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>robot.wiki — every robot, tracked</title>
+<meta name="description" content="News, video, and a living directory on robotics and physical AI.">
+<style>
+  :root{
+    --display: Tahoma, Verdana, Geneva, sans-serif;
+    --mono: 'Courier New', Courier, monospace;
+    --body: Tahoma, Verdana, Geneva, sans-serif;
+    --maxw: 1180px;
+  }
+  html[data-theme="dark"]{
+    --bg: #0A0E14;
+    --panel: #10161F;
+    --panel-alt: #141C29;
+    --line: rgba(255,255,255,0.08);
+    --line-strong: rgba(255,255,255,0.16);
+    --ink: #EAF1F8;
+    --muted: #8A97A8;
+    --muted-dim: #5C6878;
+    --accent1: #00D4FF;
+    --accent2: #FFB020;
+    --rotd-tint: rgba(0,212,255,0.07);
+    --glow-tint: rgba(0,212,255,0.10);
+  }
+  html[data-theme="light"]{
+    --bg: #F3F5F8;
+    --panel: #FFFFFF;
+    --panel-alt: #EAEFF4;
+    --line: rgba(10,14,20,0.09);
+    --line-strong: rgba(10,14,20,0.18);
+    --ink: #0A0E14;
+    --muted: #48566A;
+    --muted-dim: #7C8798;
+    --accent1: #0087AC;
+    --accent2: #B36A00;
+    --rotd-tint: rgba(0,135,172,0.06);
+    --glow-tint: rgba(0,135,172,0.06);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:
+      radial-gradient(circle, var(--line-strong) 1px, transparent 1px) 0 0/26px 26px,
+      radial-gradient(ellipse 1000px 520px at 50% -8%, var(--glow-tint), transparent 62%),
+      var(--bg);
+    background-attachment: fixed, fixed, fixed;
+    color: var(--ink);
+    font-family: var(--body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .25s ease, color .25s ease;
+  }
+  a{color:inherit; text-decoration:none;}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 28px;}
+  ::selection{background:var(--accent1); color:var(--bg);}
+
+  /* ---------- corner-bracket dossier card ---------- */
+  .dossier{
+    position:relative;
+    border:1px solid var(--line-strong);
+    background: var(--panel);
+    padding: 28px;
+  }
+  .dossier::before, .dossier::after,
+  .dossier .bl, .dossier .br{
+    content:''; position:absolute; width:14px; height:14px;
+    border-color: var(--accent1); border-style:solid; border-width:0;
+  }
+  .dossier::before{ top:-1px; left:-1px; border-top-width:2px; border-left-width:2px; }
+  .dossier::after{ top:-1px; right:-1px; border-top-width:2px; border-right-width:2px; }
+  .dossier .bl{ bottom:-1px; left:-1px; border-bottom-width:2px; border-left-width:2px; }
+  .dossier .br{ bottom:-1px; right:-1px; border-bottom-width:2px; border-right-width:2px; }
+
+  .eyebrow{
+    font-family: var(--mono);
+    font-size: 13.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    display:flex; align-items:center; gap:8px;
+  }
+  .eyebrow .dot{ width:6px; height:6px; background:var(--accent2); border-radius:50%; box-shadow:0 0 8px var(--accent2);}
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .navrow{ display:flex; align-items:center; justify-content:space-between; height:68px; gap:20px;}
+  .logo{ font-family:var(--display); font-weight:600; font-size:20px; letter-spacing:0; text-transform:lowercase; display:flex; align-items:center; gap:10px;}
+  .logo .tick{ width:8px; height:8px; background:var(--accent1); border-radius:50%; box-shadow:0 0 8px var(--accent1);}
+  nav{ display:flex; gap:28px; font-family:var(--mono); font-size:14px; letter-spacing:0.06em; text-transform:uppercase; color:var(--muted); flex:1;}
+  nav a:hover{ color:var(--ink); }
+  .navcta{
+    font-family:var(--mono); font-size:13.5px; letter-spacing:0.06em; text-transform:uppercase;
+    border:1px solid var(--accent1); color:var(--accent1); padding:8px 16px;
+  }
+  .navcta:hover{ background:var(--accent1); color:var(--bg); }
+  @media (max-width:820px){ nav{display:none;} }
+
+  /* ---------- hamburger ---------- */
+  .hamburger{
+    display:none;
+    background:transparent; border:1px solid var(--line-strong);
+    width:38px; height:38px; align-items:center; justify-content:center;
+    flex-shrink:0; cursor:pointer; position:relative;
+  }
+  .hamburger span, .hamburger span::before, .hamburger span::after{
+    content:''; display:block; width:16px; height:2px; background:var(--ink);
+    position:relative; transition: transform .2s ease, opacity .2s ease;
+  }
+  .hamburger span::before{ position:absolute; top:-5px; }
+  .hamburger span::after{ position:absolute; top:5px; }
+  .hamburger[aria-expanded="true"] span{ background:transparent; }
+  .hamburger[aria-expanded="true"] span::before{ top:0; transform:rotate(45deg); background:var(--accent1); }
+  .hamburger[aria-expanded="true"] span::after{ top:0; transform:rotate(-45deg); background:var(--accent1); }
+  @media (max-width:820px){ .hamburger{ display:flex; } }
+  @media (max-width:560px){
+    .navcta{ display:none; }
+    .navrow{ gap:12px; }
+    .logo{ font-size:18px; }
+  }
+
+  .mobile-nav{
+    display:none;
+    flex-direction:column;
+    border-bottom:1px solid var(--line-strong);
+    background:var(--panel);
+  }
+  .mobile-nav.open{ display:flex; }
+  .mobile-nav a{
+    font-family:var(--mono); font-size:14.5px; letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--muted); padding:16px 28px; border-top:1px solid var(--line);
+  }
+  .mobile-nav a:active, .mobile-nav a:hover{ color:var(--accent1); }
+
+  /* ---------- theme toggle ---------- */
+  .theme-toggle{
+    display:flex; align-items:center; gap:2px;
+    border:1px solid var(--line-strong); padding:3px; flex-shrink:0;
+  }
+  .theme-toggle button{
+    background:transparent; border:0; cursor:pointer;
+    width:30px; height:26px; display:flex; align-items:center; justify-content:center;
+    color:var(--muted-dim);
+  }
+  .theme-toggle button svg{ width:15px; height:15px; }
+  .theme-toggle button[aria-pressed="true"]{ background:var(--panel-alt); color:var(--accent1); }
+
+  /* ---------- hero ---------- */
+  .hero{ padding:76px 0 60px; border-bottom:1px solid var(--line-strong); }
+  .hero-grid{ display:grid; grid-template-columns: 1.15fr 0.85fr; gap:48px; align-items:end; }
+  @media (max-width:900px){ .hero-grid{grid-template-columns:1fr;} }
+  h1{
+    font-family:var(--display); font-weight:700;
+    font-size: clamp(38px, 5.6vw, 68px);
+    line-height: 1.02; letter-spacing:0;
+    margin:16px 0 18px;
+  }
+  h1 span{ color: var(--accent1); }
+  .hero p.sub{ color:var(--muted); font-size:17px; max-width:520px; }
+  .hero-meta{ font-family:var(--mono); font-size:13.5px; color:var(--muted-dim); margin-top:28px; display:flex; gap:22px; flex-wrap:wrap;}
+  .hero-meta b{ color:var(--ink); font-weight:600; font-family:var(--mono); }
+
+  form.subscribe{ display:flex; gap:0; border:1px solid var(--line-strong); background:var(--panel); }
+  form.subscribe input{
+    flex:1; background:transparent; border:0; padding:15px 16px;
+    color:var(--ink); font-family:var(--body); font-size:14px; outline:none;
+  }
+  form.subscribe input::placeholder{ color:var(--muted-dim); }
+  form.subscribe button{
+    background:var(--accent1); color:var(--bg); border:0; padding:0 22px;
+    font-family:var(--mono); font-size:13.5px; letter-spacing:0.08em; text-transform:uppercase;
+    font-weight:600; cursor:pointer;
+  }
+  form.subscribe button:hover{ opacity:0.85; }
+  .sub-note{ font-family:var(--mono); font-size:12.5px; color:var(--muted-dim); margin-top:10px;}
+
+  /* ---------- section shell ---------- */
+  section{ padding:64px 0; border-bottom:1px solid var(--line-strong); }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:32px; gap:20px; flex-wrap:wrap;}
+  h2{ font-family:var(--display); font-size:28px; font-weight:600; letter-spacing:0; }
+  .section-head .view-all{ font-family:var(--mono); font-size:13.5px; letter-spacing:0.06em; text-transform:uppercase; color:var(--accent2); white-space:nowrap;}
+  .section-head .view-all:hover{ text-decoration:underline; }
+
+  /* ---------- videos ---------- */
+  .video-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media (max-width:800px){ .video-grid{grid-template-columns:1fr;} }
+  .video-card{ border:1px solid var(--line-strong); background:var(--panel); cursor:pointer; display:block; }
+  .video-thumb{
+    aspect-ratio:16/9; background:var(--panel-alt);
+    background-size:cover; background-position:center;
+    display:flex; align-items:center; justify-content:center;
+    border-bottom:1px solid var(--line-strong);
+    position:relative;
+  }
+  .video-thumb::before{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(0deg, rgba(0,0,0,0.35), rgba(0,0,0,0.05) 55%);
+  }
+  .play{ position:relative; z-index:1; width:46px; height:46px; border:2px solid var(--accent1); border-radius:50%; display:flex; align-items:center; justify-content:center; background:color-mix(in srgb, var(--bg) 60%, transparent); transition:transform .15s ease;}
+  .video-card:hover .play{ transform:scale(1.08); }
+  .play::after{ content:''; border-style:solid; border-width:7px 0 7px 12px; border-color:transparent transparent transparent var(--accent1); margin-left:3px; }
+  .video-thumb iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .video-meta{ padding:14px 16px; }
+  .video-meta .ch{ font-family:var(--mono); font-size:12.5px; color:var(--accent2); text-transform:uppercase; letter-spacing:0.08em;}
+  .video-meta .t{ font-family:var(--display); font-size:15px; margin-top:6px; }
+
+  /* ---------- news grid ---------- */
+  .news-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line-strong); border:1px solid var(--line-strong);}
+  @media (max-width:900px){ .news-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:600px){ .news-grid{grid-template-columns:1fr;} }
+  .news-card{ background:var(--panel); padding:24px; display:flex; flex-direction:column; gap:12px; cursor:pointer; transition:background-color .15s ease; }
+  .news-card:hover{ background:var(--panel-alt); }
+  .news-card:hover h4{ color:var(--accent1); }
+  .news-tag{ font-family:var(--mono); font-size:12.5px; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent1); }
+  .news-card h4{ font-family:var(--display); font-size:18px; font-weight:600; line-height:1.3; }
+  .news-card p{ color:var(--muted); font-size:13.5px; flex:1; }
+  .news-src{ font-family:var(--mono); font-size:12.5px; color:var(--muted-dim); border-top:1px solid var(--line); padding-top:10px; margin-top:4px;}
+
+  /* ---------- robot of the day ---------- */
+  .rotd{ display:grid; grid-template-columns: 340px 1fr; gap:0; }
+  @media (max-width:800px){ .rotd{grid-template-columns:1fr;} }
+  .rotd-visual{
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 11px, var(--rotd-tint) 12px),
+      repeating-linear-gradient(90deg, transparent, transparent 11px, var(--rotd-tint) 12px),
+      var(--panel-alt);
+    border:1px solid var(--line-strong); border-right:0;
+    display:flex; align-items:center; justify-content:center; min-height:280px;
+    position:relative;
+  }
+  @media (max-width:800px){ .rotd-visual{border-right:1px solid var(--line-strong); border-bottom:0;} }
+  .rotd-visual .glyph{ font-size:96px; color:var(--accent1); opacity:0.9; }
+  .rotd-body{ border:1px solid var(--line-strong); padding:30px 32px; }
+  @media (max-width:800px){ .rotd-body{border-top:0;} }
+  .rotd-body h3{ font-family:var(--display); font-weight:600; font-size:26px; letter-spacing:0; margin:12px 0 12px; }
+  .rotd-body p{ color:var(--muted); font-size:15.5px; max-width:640px; margin-bottom:22px; }
+  .spec-row{ display:grid; grid-template-columns: repeat(4,1fr); gap:0; border-top:1px solid var(--line-strong); }
+  @media (max-width:560px){ .spec-row{grid-template-columns:repeat(2,1fr);} }
+  .spec{ padding:14px 18px 14px 0; border-right:1px solid var(--line-strong); }
+  .spec:last-child{border-right:0;}
+  .spec .k{ font-family:var(--mono); font-size:12.5px; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted-dim); }
+  .spec .v{ font-family:var(--mono); font-size:14px; color:var(--accent1); margin-top:4px; }
+
+  /* ---------- directory ---------- */
+  .dir-grid{ display:grid; grid-template-columns:repeat(6,1fr); gap:1px; background:var(--line-strong); border:1px solid var(--line-strong);}
+  @media (max-width:900px){ .dir-grid{grid-template-columns:repeat(3,1fr);} }
+  @media (max-width:560px){ .dir-grid{grid-template-columns:repeat(2,1fr);} }
+  .dir-card{ background:var(--panel); padding:20px 16px; text-align:center; }
+  .dir-card .maker{ font-family:var(--mono); font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted-dim);}
+  .dir-card .name{ font-family:var(--display); font-size:16px; font-weight:600; margin-top:6px;}
+  .dir-card .status{ font-family:var(--mono); font-size:11.5px; letter-spacing:0.06em; text-transform:uppercase; margin-top:8px; color:var(--accent2); }
+
+  /* ---------- research ---------- */
+  .research-list{ display:flex; flex-direction:column; }
+  .research-item{ display:grid; grid-template-columns:100px 1fr auto; gap:20px; padding:18px 0; border-bottom:1px solid var(--line-strong); align-items:baseline;}
+  @media (max-width:700px){ .research-item{grid-template-columns:1fr; gap:6px;} }
+  .research-item:last-child{border-bottom:0;}
+  .research-item .tag{ font-family:var(--mono); font-size:12.5px; color:var(--muted-dim); text-transform:uppercase; letter-spacing:0.06em;}
+  .research-item .title{ font-family:var(--body); font-size:15.5px; color:var(--ink);}
+  .research-item .go{ font-family:var(--mono); font-size:12.5px; color:var(--accent2);}
+
+  /* ---------- footer ---------- */
+  footer{ padding:48px 0 60px; }
+  .foot-grid{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:28px;}
+  .foot-brand{ font-family:var(--display); font-weight:700; font-size:18px; letter-spacing:0; text-transform:lowercase;}
+  .foot-tag{ color:var(--muted-dim); font-family:var(--mono); font-size:13.5px; margin-top:8px; max-width:320px;}
+  .foot-links{ display:flex; gap:24px; font-family:var(--mono); font-size:13.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em;}
+  .foot-links a:hover{ color:var(--ink); }
+  .foot-copy{ margin-top:36px; font-family:var(--mono); font-size:12.5px; color:var(--muted-dim); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap navrow">
+    <a class="logo" href="#top"><span class="tick"></span>robot.wiki</a>
+    <nav>
+      <a href="#videos">Videos</a>
+      <a href="#news">News</a>
+      <a href="#rotd">Robot of the Day</a>
+      <a href="#directory">Directory</a>
+      <a href="#research">Research</a>
+    </nav>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button id="btn-dark" aria-pressed="true" title="Night mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+      </button>
+      <button id="btn-light" aria-pressed="false" title="Day mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+    </div>
+    <a class="navcta" href="#subscribe">Subscribe</a>
+    <button class="hamburger" id="hamburger-btn" aria-expanded="false" aria-controls="mobile-nav" aria-label="Toggle menu">
+      <span></span>
+    </button>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav">
+    <a href="#videos">Videos</a>
+    <a href="#news">News</a>
+    <a href="#rotd">Robot of the Day</a>
+    <a href="#directory">Directory</a>
+    <a href="#research">Research</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>Tracking physical AI — daily</div>
+        <h1>Every robot,<br><span>tracked.</span></h1>
+        <p class="sub">News, video, and a living directory on robotics and physical AI. Built for people who want the signal without the hype.</p>
+        <div class="hero-meta">
+          <span><b>142</b> robots indexed</span>
+          <span><b>Daily</b> dispatch</span>
+          <span><b>Zero</b> sponsored placements</span>
+        </div>
+      </div>
+      <div>
+        <form class="subscribe" id="subscribe" action="mailto:contact@robot.wiki" method="POST" enctype="text/plain">
+          <input type="email" name="email" placeholder="you@company.com" required>
+          <button type="submit">Get the dispatch</button>
+        </form>
+        <div class="sub-note">// one email a day. robot of the day + top 3 stories. unsubscribe anytime.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="videos">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Watch</h2>
+        <a class="view-all" href="https://www.youtube.com/results?search_query=humanoid+robot+2026" target="_blank" rel="noopener">More on YouTube →</a>
+      </div>
+      <div class="video-grid">
+        <div class="video-card yt-embed" data-video-id="cCNkgD3qXvg">
+          <div class="video-thumb" style="background-image:url('https://img.youtube.com/vi/cCNkgD3qXvg/hqdefault.jpg');"><div class="play"></div></div>
+          <div class="video-meta"><div class="ch">Boston Dynamics</div><div class="t">Atlas' journey to the FIFA World Cup 2026</div></div>
+        </div>
+        <div class="video-card yt-embed" data-video-id="OC7EAI6R9Rc">
+          <div class="video-thumb" style="background-image:url('https://img.youtube.com/vi/OC7EAI6R9Rc/hqdefault.jpg');"><div class="play"></div></div>
+          <div class="video-meta"><div class="ch">Figure</div><div class="t">Figure 03 — the robot that works for you</div></div>
+        </div>
+        <div class="video-card yt-embed" data-video-id="SGVwNe7TfyA">
+          <div class="video-thumb" style="background-image:url('https://img.youtube.com/vi/SGVwNe7TfyA/hqdefault.jpg');"><div class="play"></div></div>
+          <div class="video-meta"><div class="ch">Unitree G1</div><div class="t">G1 skating footage — wheel-leg control demo</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="news">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Latest dispatch</h2>
+        <a class="view-all" href="#subscribe">All stories →</a>
+      </div>
+      <div class="news-grid">
+        <a class="news-card" href="https://blog.robozaps.com/b/humanoid-robot-news-week-july-13-20-2026" target="_blank" rel="noopener">
+          <div class="news-tag">Capital</div>
+          <h4>Hyundai moves to buy out SoftBank's stake in Boston Dynamics</h4>
+          <p>SoftBank is exercising a put option from the 2021 acquisition after Boston Dynamics wasn't taken public in time. Reports put the remaining ~10% stake at roughly $325M, with terms still going through internal approval.</p>
+          <div class="news-src">via RoboZaps — Jul 2026</div>
+        </a>
+        <a class="news-card" href="https://blog.robozaps.com/b/humanoid-robot-news-week-july-9-16-2026" target="_blank" rel="noopener">
+          <div class="news-tag">IPO</div>
+          <h4>Unitree enters the final stretch of its Shanghai listing</h4>
+          <p>China's regulator cleared Unitree's registration in early July, and pricing for its STAR Market debut was still being finalized as the month closed — the largest capital event on the humanoid calendar this year.</p>
+          <div class="news-src">via RoboZaps — Jul 2026</div>
+        </a>
+        <a class="news-card" href="https://blog.robozaps.com/b/humanoid-robot-news-week-july-13-20-2026" target="_blank" rel="noopener">
+          <div class="news-tag">Showcase</div>
+          <h4>WAIC 2026 turns Shanghai into a humanoid trade show</h4>
+          <p>AgiBot debuted four new products led by the A3 Ultra, and Unitree showed off its transformable GD01. Impressive on stage — none of it is available to buy yet.</p>
+          <div class="news-src">via RoboZaps — Jul 17–20</div>
+        </a>
+        <a class="news-card" href="https://blog.robozaps.com/b/humanoid-robot-news-week-july-13-20-2026" target="_blank" rel="noopener">
+          <div class="news-tag">Culture</div>
+          <h4>Shenzhen opens the first full-size humanoid fighting league</h4>
+          <p>EngineAI's URKL league kicked off with 32 teams competing on standardized T800 platforms and a 10 million yuan prize pool — robotics as spectator sport, not just industrial tooling.</p>
+          <div class="news-src">via RoboZaps — Jul 17</div>
+        </a>
+        <a class="news-card" href="https://blog.robozaps.com/b/humanoid-robot-news-week-july-9-16-2026" target="_blank" rel="noopener">
+          <div class="news-tag">Funding</div>
+          <h4>Chinese humanoid startups raise over $1.2B in a single week</h4>
+          <p>Walden Robotics left stealth with roughly $300M in seed funding at a $1.1B valuation, while LimX Dynamics added a $200M pre-IPO round as the sector's listing rush accelerates.</p>
+          <div class="news-src">via RoboZaps — Jul 2026</div>
+        </a>
+        <a class="news-card" href="https://blog.robozaps.com/b/humanoid-robot-news-week-july-9-16-2026" target="_blank" rel="noopener">
+          <div class="news-tag">Logistics</div>
+          <h4>Boston Dynamics tests Spot as the "last 50 feet" delivery robot</h4>
+          <p>A new prototype has Spot riding in a delivery van and walking packages to the door, two at a time. The company says it's in pilot talks with logistics firms — a test, not yet a service.</p>
+          <div class="news-src">via RoboZaps — Jul 14</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="rotd">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow"><span class="dot"></span>Robot of the Day</div>
+          <h2 style="margin-top:10px;">Figure 03</h2>
+        </div>
+        <span class="view-all">Nominate a robot →</span>
+      </div>
+      <div class="rotd">
+        <div class="rotd-visual"><div class="glyph">◧</div></div>
+        <div class="rotd-body dossier">
+          <span class="bl"></span><span class="br"></span>
+          <div class="eyebrow">Dossier — Humanoid / General Purpose</div>
+          <h3>The one moving fastest from lab to line.</h3>
+          <p>Figure's third-generation humanoid is now running at roughly one unit per hour off the company's BotQ production line, and deployments are expanding at BMW's Spartanburg plant. It's the clearest bet in the field that a vertically integrated robot and a purpose-built vision-language-action model beat borrowing someone else's foundation model.</p>
+          <div class="spec-row">
+            <div class="spec"><div class="k">Maker</div><div class="v">Figure AI</div></div>
+            <div class="spec"><div class="k">Class</div><div class="v">Humanoid</div></div>
+            <div class="spec"><div class="k">Status</div><div class="v">In production</div></div>
+            <div class="spec"><div class="k">Valuation</div><div class="v">~$39B (2026)</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="directory">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>The directory</h2>
+        <a class="view-all" href="#subscribe">Browse full index →</a>
+      </div>
+      <div class="dir-grid">
+        <div class="dir-card"><div class="maker">Figure AI</div><div class="name">Figure 03</div><div class="status">In production</div></div>
+        <div class="dir-card"><div class="maker">Tesla</div><div class="name">Optimus Gen 3</div><div class="status">Low-vol ramp</div></div>
+        <div class="dir-card"><div class="maker">Boston Dynamics</div><div class="name">Atlas (Electric)</div><div class="status">Pilots live</div></div>
+        <div class="dir-card"><div class="maker">Unitree</div><div class="name">G1 / GD01</div><div class="status">Shipping</div></div>
+        <div class="dir-card"><div class="maker">1X</div><div class="name">NEO</div><div class="status">Home trials</div></div>
+        <div class="dir-card"><div class="maker">Agility Robotics</div><div class="name">Digit</div><div class="status">Deployed</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="research" style="border-bottom:0;">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Research picks</h2>
+        <a class="view-all" href="https://arxiv.org/list/cs.RO/recent" target="_blank" rel="noopener">arXiv cs.RO →</a>
+      </div>
+      <div class="research-list">
+        <div class="research-item">
+          <div class="tag">VLA</div>
+          <div class="title">Vision-language-action models are becoming the default architecture for general-purpose manipulation.</div>
+          <a class="go" href="https://arxiv.org/list/cs.RO/recent" target="_blank" rel="noopener">Read →</a>
+        </div>
+        <div class="research-item">
+          <div class="tag">Locomotion</div>
+          <div class="title">Whole-body control research keeps narrowing the sim-to-real gap for bipedal walking on uneven terrain.</div>
+          <a class="go" href="https://arxiv.org/list/cs.RO/recent" target="_blank" rel="noopener">Read →</a>
+        </div>
+        <div class="research-item">
+          <div class="tag">Data</div>
+          <div class="title">Teleoperation and synthetic data pipelines remain the biggest bottleneck to scaling robot foundation models.</div>
+          <a class="go" href="https://arxiv.org/list/cs.RO/recent" target="_blank" rel="noopener">Read →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <div class="foot-brand">robot.wiki</div>
+      <div class="foot-tag">The front page of physical AI. News, video, and one robot a day.</div>
+    </div>
+    <div class="foot-links">
+      <a href="#videos">Videos</a>
+      <a href="#news">News</a>
+      <a href="#directory">Directory</a>
+      <a href="#research">Research</a>
+    </div>
+  </div>
+  <div class="wrap foot-copy">© 2026 robot.wiki. All robots and companies referenced are trademarks of their respective owners.</div>
+</footer>
+
+<script>
+(function(){
+  var html = document.documentElement;
+  var btnDark = document.getElementById('btn-dark');
+  var btnLight = document.getElementById('btn-light');
+
+  function apply(theme){
+    html.setAttribute('data-theme', theme);
+    btnDark.setAttribute('aria-pressed', theme === 'dark');
+    btnLight.setAttribute('aria-pressed', theme === 'light');
+    try{ localStorage.setItem('robotwiki-theme', theme); }catch(e){}
+  }
+
+  var saved = null;
+  try{ saved = localStorage.getItem('robotwiki-theme'); }catch(e){}
+  if(saved === 'light' || saved === 'dark'){
+    apply(saved);
+  } else if(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches){
+    apply('light');
+  }
+
+  btnDark.addEventListener('click', function(){ apply('dark'); });
+  btnLight.addEventListener('click', function(){ apply('light'); });
+
+  var hamburger = document.getElementById('hamburger-btn');
+  var mobileNav = document.getElementById('mobile-nav');
+  hamburger.addEventListener('click', function(){
+    var open = mobileNav.classList.toggle('open');
+    hamburger.setAttribute('aria-expanded', open);
+  });
+  mobileNav.querySelectorAll('a').forEach(function(link){
+    link.addEventListener('click', function(){
+      mobileNav.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  document.querySelectorAll('.yt-embed').forEach(function(card){
+    card.addEventListener('click', function(){
+      var id = card.getAttribute('data-video-id');
+      var thumb = card.querySelector('.video-thumb');
+      var iframe = document.createElement('iframe');
+      iframe.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      thumb.innerHTML = '';
+      thumb.appendChild(iframe);
+    }, { once: true });
+  });
+})();
+</script>
+
+</body>
+</html>
